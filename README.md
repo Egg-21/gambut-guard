@@ -149,30 +149,6 @@ Pointer events arrive only every few milliseconds, so a fast drag can skip cells
 6. **Smoothing:** two cellular-automaton passes remove isolated single cells.
 7. **Composition check:** peat 45–65 %, forest 15–30 %, oil palm 10–25 %, water < 8 %. Otherwise the generator tries again with the next seed (deterministic).
 
-## Project structure
-
-```
-index.html              semantic page structure, dialogs and <template>s (no inline styles or handlers)
-css/styles.css          the whole pixel-art theme; colours, font sizes and bevels are CSS custom properties
-js/
-  main.js               entry point: paints the art, connects the controls, starts the game and render loop
-  game.js               controller: scenarios, start/pause, tools, history, win/lose
-  state.js              the interface state in one object
-  config/               constants.js (grid, FIRE_MODEL, tools, speeds), scenarios.js (levels, cases)
-  core/                 the model, no DOM access: simulation, map builders, map generator (BFS),
-                        seeded random + value noise, history, level progress, safe localStorage
-  render/               pixel art: sprites, terrain cache, animated effects, render loop, compass, logo
-  ui/                   one module per part of the page (views, input, tutorial, dialogs, keyboard)
-  audio/sound.js        Kenney interface sounds + Web Audio synthesis
-assets/                 font, cursors, favicon, sound files and their licenses
-```
-
-**Coding conventions used:**
-
-- **Semantic, accessible HTML:** `header`, `main`, `section`s with headings, `fieldset`/`legend` for the wind compass (eight real radio buttons, so arrow keys work natively), `label`s for every control, `output` for live values, `dl` for statistics, `ol` for the history, native `<dialog>` for the tutorial and dialogs (focus stays inside, Esc closes), `<progress>` bars, a skip link, `aria-pressed`, `aria-live` regions, `aria-keyshortcuts`, and screen-reader text for icon-only buttons. All controls work with the keyboard, and `prefers-reduced-motion` is respected.
-- **CSS:** kebab-case class names only, colours and sizes as custom properties in `:root`. JavaScript never writes styles directly; it only sets a few **custom properties** for values that are only known at runtime (`--map-width`, `--tour-x` / `--tour-y`, the slider `--fill`).
-- **JavaScript:** ES modules, `const`/`let` only, small single-purpose functions with descriptive names, `addEventListener` only (no `onclick`), and content added with `textContent` or cloned `<template>`s (never `innerHTML`).
-
 ## How AI was used
 
 This project was developed with help from an AI coding assistant (Claude by Anthropic):
