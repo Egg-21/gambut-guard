@@ -1,0 +1,18 @@
+Cursor tiles (file: tilemap.png)
+================================
+
+Pack:     Cursor Pixel Pack (16 x 16 tiles)
+Author:   Kenney (www.kenney.nl)
+Source:   https://kenney.nl/assets/cursor-pixel-pack
+License:  Creative Commons Zero (CC0 1.0) – public domain, credit is appreciated
+          https://creativecommons.org/publicdomain/zero/1.0/
+
+The tile sheet was downloaded from Kenney's "Cursor Pixel Pack" page (the zip
+contained only tilemap.png, no separate license file); the license above is
+the one listed on that page.
+
+How GambutGuard uses it
+-----------------------
+tilemap.png is embedded (base64) in the HTML file. Four tiles are cut out and
+enlarged 2x for the mouse cursors: arrow (column 6, row 1), pointing hand
+(14, 6), target (5, 4) and "not allowed" (15, 0).

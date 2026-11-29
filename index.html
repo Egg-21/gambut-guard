@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="description" content="GambutGuard is a pixel-art simulator of peatland fires: test firebreaks, rewetting and fire trucks against fire that burns on the surface and smoulders underground.">
+  <meta name="color-scheme" content="dark">
+  <title>GambutGuard – Peatland Fire Simulator</title>
+  <link rel="icon" type="image/png" href="assets/images/favicon.png">
+  <link rel="preload" href="assets/fonts/BoldsPixels.ttf" as="font" type="font/ttf" crossorigin>
+  <link rel="stylesheet" href="css/styles.css">
+  <script src="js/file-protocol-notice.js"></script>
+  <script type="module" src="js/main.js"></script>
+</head>
+<body>
+  <a class="skip-link" href="#map-canvas">Skip to the simulation map</a>
+  <noscript><p class="page-notice">GambutGuard needs JavaScript to run the simulation.</p></noscript>
+  <p class="page-notice" id="file-protocol-notice" role="alert" hidden>
+    This page was opened as a file, and browsers do not run JavaScript modules from files.
+    Open it through a web server instead: in this folder run <kbd>python -m http.server 8000</kbd> and visit http://localhost:8000 –
+    or use the GitHub Pages link from the README.
+  </p>
+
+  <div class="app-shell">
+    <header class="app-header">
+      <div class="title-plate">
+        <canvas class="title-banner" id="title-banner" aria-hidden="true"></canvas>
+        <h1 class="app-title">
+          <canvas class="title-logo" id="title-logo" aria-hidden="true"></canvas>
+          <span class="sr-only">GambutGuard</span>
+        </h1>
+        <p class="app-subtitle">Peatland Fire Simulator</p>
+      </div>
+
+      <div class="header-actions">
+        <label class="switch-control">
+          <input type="checkbox" class="switch-input" id="education-toggle" checked>
+          Education mode
+        </label>
+        <div class="sound-controls">
+          <button type="button" class="button sound-button" id="sound-button" data-key="M" aria-keyshortcuts="M" aria-pressed="true" aria-label="Sound on">
+            <canvas class="button-icon" data-icon="speaker" width="8" height="8" aria-hidden="true"></canvas>
+          </button>
+          <input type="range" class="range-input volume-slider" id="volume-slider" min="0" max="100" value="50" aria-label="Sound volume">
+        </div>
+        <button type="button" class="button" id="shortcuts-button" data-key="?" aria-keyshortcuts="Shift+?" aria-haspopup="dialog">
+          <canvas class="button-icon" data-icon="keys" width="8" height="8" aria-hidden="true"></canvas>
+          Shortcuts
+        </button>
+        <button type="button" class="button" id="tutorial-button" data-key="T" aria-keyshortcuts="T" aria-haspopup="dialog">? Tutorial</button>
+      </div>
+    </header>
+
+    <main class="app-main" id="main-content">
+      <!-- LEFT column: scenario, conditions, tools and run controls (scrolls on its own on desktop) -->
+      <section class="column column-left" aria-label="Settings">
+        <section class="panel-section" aria-labelledby="scenario-heading">
+          <h2 class="section-heading" id="scenario-heading">SCENARIO</h2>
+          <div class="scenario-buttons" id="scenario-buttons" role="group" aria-labelledby="scenario-heading">
+            <button type="button" class="button toggle-button" data-scenario="free" aria-pressed="true">Free play</button>
+            <button type="button" class="button toggle-button" data-scenario="challenge" aria-pressed="false">Challenge</button>
+            <button type="button" class="button toggle-button scenario-button-wide" data-scenario="case" aria-pressed="false">Real-world case</button>
+          </div>
+
+          <div class="picker" id="level-picker" hidden>
+            <p class="picker-label" id="level-picker-label">Choose a level</p>
+            <div class="level-buttons" id="level-buttons" role="group" aria-labelledby="level-picker-label"></div>
+          </div>
+          <div class="picker" id="case-picker" hidden>
+            <p class="picker-label" id="case-picker-label">Choose a case</p>
+            <div class="case-buttons" id="case-buttons" role="group" aria-labelledby="case-picker-label"></div>
+          </div>
+          <div class="picker free-play-picker" id="free-play-picker">
+            <button type="button" class="button" id="new-map-button" data-key="N" aria-keyshortcuts="N">New map</button>
+            <span class="map-id" id="map-id">Classic map</span>
+          </div>
+        </section>
+
+        <section class="panel-section conditions" id="conditions-section" aria-labelledby="conditions-heading">
+          <h2 class="section-heading" id="conditions-heading">CONDITIONS</h2>
+          <p class="lock-message" id="lock-message" hidden>
+            <canvas class="lock-icon" data-icon="lock" width="9" height="10" aria-hidden="true"></canvas>
+            <span id="lock-text">Locked in Challenge</span>
+          </p>
+
+          <fieldset class="field compass-field" id="compass-field" aria-describedby="wind-reading">
+            <legend class="field-label">Wind direction</legend>
+            <div class="compass">
+              <canvas class="compass-art" id="compass-art" width="56" height="56" aria-hidden="true"></canvas>
+              <label class="compass-option compass-option-n"><input type="radio" class="compass-input" name="wind-direction" value="0"><span class="compass-letter" aria-hidden="true">N</span><span class="sr-only">Wind toward north</span></label>
+              <label class="compass-option compass-option-ne"><input type="radio" class="compass-input" name="wind-direction" value="1"><span class="compass-letter" aria-hidden="true">NE</span><span class="sr-only">Wind toward north-east</span></label>
+              <label class="compass-option compass-option-e"><input type="radio" class="compass-input" name="wind-direction" value="2" checked><span class="compass-letter" aria-hidden="true">E</span><span class="sr-only">Wind toward east</span></label>
+              <label class="compass-option compass-option-se"><input type="radio" class="compass-input" name="wind-direction" value="3"><span class="compass-letter" aria-hidden="true">SE</span><span class="sr-only">Wind toward south-east</span></label>
+              <label class="compass-option compass-option-s"><input type="radio" class="compass-input" name="wind-direction" value="4"><span class="compass-letter" aria-hidden="true">S</span><span class="sr-only">Wind toward south</span></label>
+              <label class="compass-option compass-option-sw"><input type="radio" class="compass-input" name="wind-direction" value="5"><span class="compass-letter" aria-hidden="true">SW</span><span class="sr-only">Wind toward south-west</span></label>
+              <label class="compass-option compass-option-w"><input type="radio" class="compass-input" name="wind-direction" value="6"><span class="compass-letter" aria-hidden="true">W</span><span class="sr-only">Wind toward west</span></label>
+              <label class="compass-option compass-option-nw"><input type="radio" class="compass-input" name="wind-direction" value="7"><span class="compass-letter" aria-hidden="true">NW</span><span class="sr-only">Wind toward north-west</span></label>
+            </div>
+            <p class="compass-reading" id="wind-reading"></p>
+          </fieldset>
+
+          <div class="field">
+            <label class="field-label" for="wind-speed-slider">Wind speed <output class="field-value" id="wind-speed-value" for="wind-speed-slider">5</output></label>
+            <input type="range" class="range-input" id="wind-speed-slider" min="0" max="10" value="5">
+          </div>
+          <div class="field">
+            <label class="field-label" for="moisture-slider">Moisture <output class="field-value" id="moisture-value" for="moisture-slider">45</output>%</label>
+            <input type="range" class="range-input" id="moisture-slider" min="5" max="95" value="45">
+          </div>
+          <div class="field">
+            <label class="field-label" for="season-select">Season</label>
+            <select class="select-input" id="season-select">
+              <option value="normal">Normal</option>
+              <option value="elnino">El Niño (dry)</option>
+            </select>
+          </div>
+        </section>
+
+        <section class="panel-section" id="tools-section" aria-labelledby="tools-heading">
+          <h2 class="section-heading" id="tools-heading">TOOLS</h2>
+          <div class="tool-buttons" role="group" aria-labelledby="tools-heading">
+            <button type="button" class="button tool-button" data-tool="ignite" data-key="1" aria-keyshortcuts="1" aria-pressed="true">
+              <canvas class="tool-icon" data-icon="fire" width="12" height="12" aria-hidden="true"></canvas>
+              <span class="tool-name">Ignite</span><span class="tool-count"></span>
+            </button>
+            <button type="button" class="button tool-button" data-tool="firebreak" data-key="2" aria-keyshortcuts="2" aria-pressed="false">
+              <canvas class="tool-icon" data-icon="fence" width="12" height="12" aria-hidden="true"></canvas>
+              <span class="tool-name">Firebreak</span><span class="tool-count"></span>
+            </button>
+            <button type="button" class="button tool-button" data-tool="rewet" data-key="3" aria-keyshortcuts="3" aria-pressed="false">
+              <canvas class="tool-icon" data-icon="drop" width="12" height="12" aria-hidden="true"></canvas>
+              <span class="tool-name">Rewet</span><span class="tool-count"></span>
+            </button>
+            <button type="button" class="button tool-button" data-tool="fireTruck" data-key="4" aria-keyshortcuts="4" aria-pressed="false">
+              <canvas class="tool-icon" data-icon="truck" width="12" height="12" aria-hidden="true"></canvas>
+              <span class="tool-name">Fire truck</span><span class="tool-count"></span>
+            </button>
+          </div>
+          <p class="tool-description" id="tool-description" aria-live="polite"></p>
+        </section>
+
+        <div class="run-controls" id="run-controls" role="group" aria-label="Run controls">
+          <button type="button" class="button primary-button start-button" id="start-button" data-key="Space" aria-keyshortcuts="Space">▶ Start</button>
+          <button type="button" class="button primary-button pause-button" id="pause-button" data-key="Space" aria-keyshortcuts="Space" disabled>
+            <canvas class="button-icon" data-icon="pause" width="8" height="8" aria-hidden="true"></canvas>
+            Pause
+          </button>
+          <button type="button" class="button reset-button" id="reset-button" data-key="R" aria-keyshortcuts="R">
+            <canvas class="button-icon" data-icon="reset" width="8" height="8" aria-hidden="true"></canvas>
+            Reset
+          </button>
+        </div>
+        <div class="speed-control" id="speed-control">
+          <label class="field-label" for="speed-slider">Speed <output class="field-value" id="speed-value" for="speed-slider">1×</output> <kbd>[</kbd> <kbd>]</kbd></label>
+          <input type="range" class="range-input" id="speed-slider" min="0" max="3" step="1" value="1" aria-valuetext="1×" aria-keyshortcuts="[ ]">
+        </div>
+      </section>
+
+      <!-- MIDDLE column: the map (stays in place on desktop) -->
+      <section class="column column-map" id="map-column" aria-labelledby="map-heading">
+        <div class="map-header">
+          <h2 class="section-heading" id="map-heading">SIMULATION MAP</h2>
+          <button type="button" class="button small-button" id="fullscreen-button" data-key="F" aria-keyshortcuts="F" hidden>
+            <canvas class="button-icon" data-icon="fullscreen" width="8" height="8" aria-hidden="true"></canvas>
+            <span id="fullscreen-label">Fullscreen map</span>
+          </button>
+        </div>
+
+        <section class="briefing" id="briefing" aria-label="Scenario briefing" hidden></section>
+
+        <div class="map-frame" id="map-frame">
+          <div class="map-hud" id="map-hud" role="toolbar" aria-label="Fullscreen controls" hidden>
+            <button type="button" class="button hud-button start-button" id="hud-start-button" aria-label="Start">▶</button>
+            <button type="button" class="button hud-button pause-button" id="hud-pause-button" aria-label="Pause">
+              <canvas class="button-icon" data-icon="pause" width="8" height="8" aria-hidden="true"></canvas>
+            </button>
+            <label class="hud-speed" for="hud-speed-slider">Speed</label>
+            <input type="range" class="range-input hud-speed-slider" id="hud-speed-slider" min="0" max="3" step="1" value="1" aria-valuetext="1×">
+            <output class="hud-speed-value" id="hud-speed-value" for="hud-speed-slider">1×</output>
+            <span class="hud-group" role="group" aria-label="View">
+              <button type="button" class="button hud-button" data-view="surface" aria-pressed="true">Surface</button>
+              <button type="button" class="button hud-button" data-view="underground" aria-pressed="false">Underground</button>
+            </span>
+            <span class="hud-group" role="group" aria-label="Tools">
+              <button type="button" class="button hud-button" data-tool="ignite" aria-label="Ignite" aria-pressed="true"><canvas class="hud-icon" data-icon="fire" width="12" height="12" aria-hidden="true"></canvas></button>
+              <button type="button" class="button hud-button" data-tool="firebreak" aria-label="Firebreak" aria-pressed="false"><canvas class="hud-icon" data-icon="fence" width="12" height="12" aria-hidden="true"></canvas></button>
+              <button type="button" class="button hud-button" data-tool="rewet" aria-label="Rewet" aria-pressed="false"><canvas class="hud-icon" data-icon="drop" width="12" height="12" aria-hidden="true"></canvas></button>
+              <button type="button" class="button hud-button" data-tool="fireTruck" aria-label="Fire truck" aria-pressed="false"><canvas class="hud-icon" data-icon="truck" width="12" height="12" aria-hidden="true"></canvas></button>
+            </span>
+            <p class="hud-burned">Burned <span class="hud-burned-value" id="hud-burned-value">0%</span></p>
+            <button type="button" class="button hud-button exit-button" id="fullscreen-exit-button">
+              <canvas class="button-icon" data-icon="close" width="8" height="8" aria-hidden="true"></canvas>
+              Exit
+            </button>
+          </div>
+
+          <canvas class="map-canvas" id="map-canvas" width="660" height="450" tabindex="0"
+            aria-label="Peatland grid map. Use the arrow keys to move the cursor and Enter to use the selected tool."
+            aria-describedby="hint" aria-keyshortcuts="ArrowUp ArrowDown ArrowLeft ArrowRight Enter"></canvas>
+
+          <aside class="education-box" id="education-box" role="status" aria-live="polite" hidden>
+            <canvas class="education-icon" data-icon="warning" width="12" height="12" aria-hidden="true"></canvas>
+            <p class="education-text" id="education-text"></p>
+            <button type="button" class="button close-button" id="education-close-button" aria-label="Dismiss explanation">×</button>
+          </aside>
+
+          <dialog class="result-panel" id="result-panel" aria-labelledby="result-title">
+            <div class="result-box">
+              <p class="result-title" id="result-title"></p>
+              <p class="result-text" id="result-text"></p>
+              <div class="result-buttons">
+                <button type="button" class="button" id="retry-button">
+                  <canvas class="button-icon" data-icon="reset" width="8" height="8" aria-hidden="true"></canvas>
+                  Retry
+                </button>
+                <button type="button" class="button go-button" id="next-level-button">Next level ▶</button>
+              </div>
+            </div>
+          </dialog>
+        </div>
+
+        <div class="view-buttons" id="view-buttons" role="group" aria-label="View (shortcut V)">
+          <button type="button" class="button toggle-button" data-view="surface" aria-pressed="true">Surface</button>
+          <button type="button" class="button toggle-button" data-view="underground" data-key="V" aria-keyshortcuts="V" aria-pressed="false">Underground</button>
+        </div>
+        <ul class="legend" id="legend" aria-label="Map legend"></ul>
+        <p class="hint" id="hint" aria-live="polite"></p>
+      </section>
+
+      <!-- RIGHT column: live statistics, then the history (which scrolls on its own on desktop) -->
+      <section class="column column-right" aria-labelledby="statistics-heading">
+        <h2 class="section-heading" id="statistics-heading">STATISTICS <span class="heading-note">(live)</span></h2>
+        <p class="burned-label" id="burned-label">LAND BURNED</p>
+        <output class="burned-value" id="burned-value" aria-labelledby="burned-label">0%</output>
+        <dl class="stat-grid">
+          <div class="stat-tile">
+            <dt class="stat-name">Underground now</dt>
+            <dd class="stat-data"><strong class="stat-number" id="stat-underground">0</strong> <span class="stat-unit">cells</span></dd>
+          </div>
+          <div class="stat-tile">
+            <dt class="stat-name">Peat ignited</dt>
+            <dd class="stat-data"><strong class="stat-number" id="stat-peat-ignited">0</strong> <span class="stat-unit">cells in total</span></dd>
+          </div>
+          <div class="stat-tile">
+            <dt class="stat-name">Day</dt>
+            <dd class="stat-data"><strong class="stat-number" id="stat-day">1</strong></dd>
+          </div>
+          <div class="stat-tile">
+            <dt class="stat-name">Status</dt>
+            <dd class="stat-data"><strong class="stat-number stat-text" id="stat-status">Ready</strong></dd>
+          </div>
+        </dl>
+
+        <section class="history" id="history-section" aria-labelledby="history-heading">
+          <div class="history-header">
+            <h2 class="section-heading" id="history-heading">HISTORY</h2>
+            <button type="button" class="button small-button danger-button" id="clear-history-button">Clear history</button>
+          </div>
+          <p class="best-line" id="best-line"></p>
+          <p class="history-empty" id="history-empty">Run a simulation to see results here.</p>
+          <ol class="history-cards" id="history-cards" aria-label="Simulation results, newest first"></ol>
+        </section>
+      </section>
+    </main>
+  </div>
+
+  <!-- Guided tutorial: a dark overlay with holes over the parts it explains -->
+  <dialog class="tour" id="tour" aria-labelledby="tour-title">
+    <svg class="tour-shade" id="tour-shade" aria-hidden="true"></svg>
+    <div class="tour-card dialog-frame" id="tour-card">
+      <p class="tour-step" id="tour-step"></p>
+      <h2 class="dialog-title" id="tour-title"></h2>
+      <div class="tour-body" id="tour-body"></div>
+      <div class="tour-buttons">
+        <button type="button" class="button link-button" id="tour-skip-button">Skip</button>
+        <button type="button" class="button" id="tour-back-button">Back</button>
+        <button type="button" class="button go-button" id="tour-next-button">Next</button>
+      </div>
+    </div>
+  </dialog>
+
+  <dialog class="modal dialog-frame" id="education-dialog" aria-labelledby="education-dialog-title" aria-describedby="education-dialog-text">
+    <div class="dialog-header">
+      <canvas class="dialog-icon" data-icon="warning" width="12" height="12" aria-hidden="true"></canvas>
+      <h2 class="dialog-title" id="education-dialog-title">Education mode is on</h2>
+    </div>
+    <p id="education-dialog-text">Education mode shows short explanations on the map when something important happens – for example when fire enters the peat, or comes back up from underground.</p>
+    <label class="checkbox-control"><input type="checkbox" class="checkbox-input" id="education-dialog-opt-out"> Don't show again</label>
+    <div class="dialog-buttons"><button type="button" class="button go-button" id="education-dialog-close-button">Got it</button></div>
+  </dialog>
+
+  <dialog class="modal dialog-frame shortcuts-dialog" id="shortcuts-dialog" aria-labelledby="shortcuts-title">
+    <div class="dialog-header">
+      <canvas class="dialog-icon" data-icon="keyboard" width="12" height="12" aria-hidden="true"></canvas>
+      <h2 class="dialog-title" id="shortcuts-title">Keyboard shortcuts</h2>
+    </div>
+    <dl class="shortcut-list">
+      <dt><kbd>Space</kbd></dt><dd>Start / Pause</dd>
+      <dt><kbd>R</kbd></dt><dd>Reset</dd>
+      <dt><kbd>1</kbd> <kbd>2</kbd> <kbd>3</kbd> <kbd>4</kbd></dt><dd>Ignite, Firebreak, Rewet, Fire truck</dd>
+      <dt><kbd>V</kbd></dt><dd>Surface / Underground view</dd>
+      <dt><kbd>[</kbd> <kbd>]</kbd></dt><dd>Slower / faster</dd>
+      <dt><kbd>F</kbd></dt><dd>Fullscreen map</dd>
+      <dt><kbd>N</kbd></dt><dd>New map (Free play)</dd>
+      <dt><kbd>T</kbd></dt><dd>Tutorial</dd>
+      <dt><kbd>M</kbd></dt><dd>Sound on / off</dd>
+      <dt><kbd>?</kbd></dt><dd>Show / hide this list</dd>
+      <dt><kbd>Esc</kbd></dt><dd>Close a dialog</dd>
+      <dt><kbd>Enter</kbd></dt><dd>Use the tool on the map (map focused, arrow keys move)</dd>
+    </dl>
+    <p class="credits">
+      Font: BoldPixels by YukiPixels (CC BY-SA 4.0) – <a href="https://yukipixels.itch.io/boldpixels" target="_blank" rel="noopener">yukipixels.itch.io/boldpixels</a><br>
+      Cursors: Cursor Pixel Pack by Kenney (CC0) – <a href="https://kenney.nl/assets/cursor-pixel-pack" target="_blank" rel="noopener">kenney.nl/assets/cursor-pixel-pack</a><br>
+      Sound effects: Interface Sounds by Kenney (<a href="https://www.kenney.nl" target="_blank" rel="noopener">www.kenney.nl</a>), CC0. Fire, ignite and siren sounds synthesized with the Web Audio API.
+    </p>
+    <div class="dialog-buttons"><button type="button" class="button go-button" id="shortcuts-close-button">Close</button></div>
+  </dialog>
+
+  <!-- Briefing cards above the map (filled in by js/ui/briefing-view.js) -->
+  <template id="challenge-briefing-template">
+    <div class="briefing-conditions">
+      <canvas class="mini-compass" width="32" height="32" aria-hidden="true" data-slot="compass"></canvas>
+      <p class="briefing-speed" data-slot="speed"></p>
+      <p data-slot="season"></p>
+      <p class="sr-only" data-slot="wind-description"></p>
+    </div>
+    <div class="briefing-details">
+      <div class="briefing-top">
+        <h3 class="briefing-title" data-slot="title"></h3>
+        <ul class="supplies" aria-label="Supplies left">
+          <li class="supply" title="firebreak cells"><canvas class="supply-icon" data-icon="fence" width="12" height="12" aria-hidden="true"></canvas><span data-supply="firebreak"></span><span class="sr-only">firebreak cells</span></li>
+          <li class="supply" title="rewet actions"><canvas class="supply-icon" data-icon="drop" width="12" height="12" aria-hidden="true"></canvas><span data-supply="rewet"></span><span class="sr-only">rewet actions</span></li>
+          <li class="supply" title="fire trucks"><canvas class="supply-icon" data-icon="truck" width="12" height="12" aria-hidden="true"></canvas><span data-supply="fireTruck"></span><span class="sr-only">fire trucks</span></li>
+        </ul>
+      </div>
+      <div class="goals">
+        <strong class="goals-label">Goal:</strong>
+        <ul class="goal-list">
+          <li class="goal" data-goal="burned"><span class="goal-box" aria-hidden="true"></span><span>Burned land &lt; <span class="goal-target" data-slot="target"></span></span><span class="sr-only" data-slot="burned-state"></span></li>
+          <li class="goal" data-goal="underground"><span class="goal-box" aria-hidden="true"></span><span>Put out every underground fire</span><span class="sr-only" data-slot="underground-state"></span></li>
+        </ul>
+      </div>
+      <p class="briefing-tip"><strong>Tip:</strong> <span data-slot="tip"></span></p>
+    </div>
+  </template>
+
+  <template id="case-briefing-template">
+    <div class="briefing-conditions">
+      <canvas class="mini-compass" width="32" height="32" aria-hidden="true" data-slot="compass"></canvas>
+      <p class="briefing-speed" data-slot="speed"></p>
+      <p data-slot="season"></p>
+      <p class="sr-only" data-slot="wind-description"></p>
+    </div>
+    <div class="briefing-details">
+      <h3 class="briefing-title" data-slot="title"></h3>
+      <p class="briefing-description"><span data-slot="description"></span> Tools are unlimited – compare strategies in the history.</p>
+      <p class="illustrative-badge">
+        <canvas class="button-icon" data-icon="small-warning" width="8" height="8" aria-hidden="true"></canvas>
+        Illustrative scenario inspired by typical conditions, not real map data.
+      </p>
+    </div>
+  </template>
+
+  <!-- Tutorial steps (js/ui/tutorial.js). data-targets = the parts of the page that are highlighted. -->
+  <template class="tour-step-template" data-title="Welcome to GambutGuard" data-targets="">
+    <p><strong>Peat</strong> (gambut) is soil made of plant material that has piled up in waterlogged swamps for thousands of years. Indonesia has some of the largest tropical peatlands in the world.</p>
+    <p>When peat is drained it dries out and burns – not only on the surface, but <strong>underground</strong>, where it can smoulder for weeks, hidden from view, and release thick toxic haze and huge amounts of CO2.</p>
+    <p>This simulator lets you test which strategies really stop a peat fire.</p>
+  </template>
+  <template class="tour-step-template" data-title="Choose a scenario" data-targets="#scenario-buttons">
+    <ul class="tour-list">
+      <li><strong>Free play:</strong> experiment without limits on any map.</li>
+      <li><strong>Challenge:</strong> 5 levels that get harder. Wind, moisture and season are locked, and you get a limited supply of tools. Win a level to unlock the next.</li>
+      <li><strong>Real-world case:</strong> illustrative maps inspired by typical peatland in Kalimantan and Sumatra (not real map data).</li>
+    </ul>
+  </template>
+  <template class="tour-step-template" data-title="New map" data-targets="#free-play-picker">
+    <p>In Free play, <strong>New map</strong> creates a random landscape with its own number, for example <strong>Map #48213</strong>. <strong>Reset</strong> keeps the same map, so you can compare strategies fairly.</p>
+  </template>
+  <template class="tour-step-template" data-title="Set the conditions" data-targets="#conditions-section">
+    <p>Click a direction on the <strong>compass</strong> (or use the arrow keys) – the arrow shows where the wind pushes the fire, and grows with wind speed.</p>
+    <p>Lower <strong>moisture</strong> and an <strong>El Niño</strong> season make the land drier and fires stronger.</p>
+  </template>
+  <template class="tour-step-template" data-title="Pick a tool and use it on the map" data-targets="#tools-section #map-canvas">
+    <p>Choose a tool, then click on the map (drag to draw firebreaks). Each tool works differently: firebreaks and fire trucks only stop <strong>surface</strong> fire, rewetting also stops <strong>underground</strong> fire.</p>
+  </template>
+  <template class="tour-step-template" data-title="Start and choose the speed" data-targets="#run-controls #speed-control">
+    <p>Press <strong>Start</strong> to run the simulation and <strong>Pause</strong> to stop and think. The speed slider (<strong>0.5× to 4×</strong>) slows down or fast-forwards the fire – you can change it while it runs.</p>
+  </template>
+  <template class="tour-step-template" data-title="Look underground" data-targets="#view-buttons">
+    <p>Switch to the <strong>Underground</strong> view to see the fire smouldering inside the peat – it can come back to the surface where everything looked safe.</p>
+  </template>
+  <template class="tour-step-template" data-title="Keyboard shortcuts" data-targets="#shortcuts-button">
+    <p>Most controls have a key. <kbd>Space</kbd> starts and pauses, <kbd>1</kbd>–<kbd>4</kbd> pick a tool, <kbd>V</kbd> switches to the underground view, <kbd>[</kbd> <kbd>]</kbd> change the speed and <kbd>M</kbd> turns the sound on or off.</p>
+    <p>Press <kbd>?</kbd> or click <strong>Shortcuts</strong> to see the full list.</p>
+  </template>
+  <template class="tour-step-template" data-title="Compare your strategies" data-targets="#history-section">
+    <p>Every finished or reset run is saved here with its strategy, conditions and results. The best result (lowest % burned) is highlighted. Try different strategies under the same conditions and compare!</p>
+  </template>
+</body>
+</html>

@@ -1,0 +1,25 @@
+BoldPixels font (file: BoldsPixels.ttf)
+=======================================
+
+Author:   YukiPixels
+Source:   https://yukipixels.itch.io/boldpixels
+Links:    https://linktr.ee/yukipixels
+Copyright (c) 2024 YukiPixels
+
+License:  Creative Commons Attribution-ShareAlike 4.0 International (CC BY-SA 4.0)
+          https://creativecommons.org/licenses/by-sa/4.0/
+          Full legal text: https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+The author, source and license above are taken from the font file's own metadata
+(the "name" table inside BoldsPixels.ttf).
+
+How GambutGuard uses the font
+-----------------------------
+The font is embedded unchanged (as base64 inside an @font-face rule) in
+GambutGuard_Peatland_Fire_Simulator.html, so the page also works offline.
+The font was not modified. Under CC BY-SA 4.0 you must give credit, link the
+license and indicate if changes were made; if you adapt the font itself, you must
+share your adapted font under the same license.
+
+Note: if the download from itch.io included its own license/readme file,
+put that original file in this folder as well.
