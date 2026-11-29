@@ -25,7 +25,7 @@ Peat is soil made of partly decayed plant material that has built up in waterlog
 
 Smouldering peat produces thick, toxic haze and releases large amounts of stored carbon. In dry El Niño years such as 2015 and 2019, peat fires in Indonesia caused haze crises across Southeast Asia. Extreme heat and drought make this worse: drier peat catches fire more easily and burns deeper.
 
-Most people, including many decision makers, only ever see the surface fire. That leads to a common mistake: thinking that a firebreak or a fire truck has "solved" a fire that is still burning underground. **GambutGuard lets students and planners see the hidden layer** and test strategies against it: firebreaks, fire trucks and **rewetting** (raising the water level so the peat cannot burn).
+Most people, including many decision makers, only ever see the surface fire. That leads to a common mistake: thinking that a firebreak or a fire truck has "solved" a fire that is still burning underground. **GambutGuard lets users see the hidden layer** and test strategies against it: firebreaks, fire trucks and **rewetting** (raising the water level so the peat cannot burn).
 
 ## Features
 
@@ -179,7 +179,7 @@ This project was developed with help from an AI coding assistant (Claude by Anth
 
 - **Done by us:** the project idea and topic, the requirements and feature list for every version, design decisions (what to keep, change or drop), testing, and checking the final result.
 - **Done with AI help:**
-  - Writing and refactoring code to the student's requirements, version by version: comparison history, scenarios, wind compass, fire trucks, tutorial, education mode, the pixel-art renderer, the 5 Challenge levels (with automated win/lose testing), the random map generator, keyboard shortcuts and the sound system.
+  - Writing and refactoring code to our requirements, version by version: comparison history, scenarios, wind compass, fire trucks, tutorial, education mode, the pixel-art renderer, the 5 Challenge levels (with automated win/lose testing), the random map generator, keyboard shortcuts and the sound system.
   - **This website version:** splitting the single-file app into `index.html`, `css/styles.css` and 42 JavaScript modules; semantic, accessible HTML (native dialogs, fieldset/radio compass, templates); kebab-case CSS with custom properties; no inline styles or handlers; documenting the BFS distance field with its time complexity. The model formulas and numbers were **not** changed. An automated test with a fixed random seed showed that the new code produces exactly the same maps and fire spread as the single-file version.
   - Drafting this README.
 
